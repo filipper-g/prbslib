@@ -10,7 +10,7 @@ set(PRBS_OPT_FLAGS
     -O3
     -march=native
     -mtune=native
-    -flto
+    -flto=auto
     -ffast-math
     -funroll-loops
     -fomit-frame-pointer
@@ -24,22 +24,6 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
-
-# ------------------------------------------------------------------
-# Static library
-# ------------------------------------------------------------------
-
-#add_library(prbsgen STATIC
-#    src/prbsgen.cpp
-#)
-
-#target_include_directories(prbsgen
-#    PUBLIC
-#        ${CMAKE_CURRENT_SOURCE_DIR}/include
-#)
-
-#target_link_options(prbsgen PRIVATE -flto)
-#target_compile_options(prbsgen PRIVATE ${PRBS_OPT_FLAGS})
 
 # ------------------------------------------------------------------
 # Python module (pybind11)

@@ -3,9 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <vector>
-
-//#pragma unroll
-//#pragma GCC unroll 64
+#include <bit>
 
 template <int16_t Shift1, int16_t Shift2>
 inline void prbs_step_subtype1(uint64_t &reg) {
@@ -13,29 +11,28 @@ inline void prbs_step_subtype1(uint64_t &reg) {
 };
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgen64_subtype1(uint64_t length,uint64_t seed,uint64_t offset) {
+void prbsgen64_subtype1(std::vector<uint64_t> &seq,uint64_t seed,uint64_t offset) {
 	uint64_t reg = seed;
+	uint64_t length = seq.size();
 
 	constexpr int16_t shift1 = prbsN - 1;
 	constexpr int16_t shift2 = PRBS_subtype1_coeffs[prbsN] - 1;
 
 	if constexpr (shift2 < 0) 
-		return {0};
-
-	std::vector<uint64_t> out(length);
+		return;
 
 	for (uint64_t i = 0;i < offset; i++) {
 		prbs_step_subtype1<shift1,shift2>(reg);			
 	}
 
 	for (uint64_t i = 0;i < length; i++) {
+		#pragma unroll
+		#pragma GCC unroll 64
 		for (uint64_t j = 0;j<64;j++) {
 			prbs_step_subtype1<shift1,shift2>(reg);			
 		}
-		out[i]=reg;
+		seq[i]=reg;
 	}
-
-	return out;
 };
 
 template <int16_t Shift1,int16_t Shift2,int16_t Shift3,int16_t Shift4>
@@ -45,8 +42,9 @@ inline void prbs_step_subtype2(uint64_t& reg) {
 }
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgen64_subtype2(uint64_t length, uint64_t seed, uint64_t offset) {
+void prbsgen64_subtype2(std::vector<uint64_t> &seq, uint64_t seed, uint64_t offset) {
 	uint64_t reg = seed;
+	uint64_t length = seq.size();
 
 	constexpr int16_t shift1 = prbsN - 1;
 	constexpr int16_t shift2 = PRBS_subtype2_coeffs[prbsN][0] - 1;
@@ -54,22 +52,20 @@ std::vector<uint64_t> prbsgen64_subtype2(uint64_t length, uint64_t seed, uint64_
 	constexpr int16_t shift4 = PRBS_subtype2_coeffs[prbsN][2] - 1;
 
 	if constexpr (shift4 < 0) 
-		return {0};
-
-	std::vector<uint64_t> out(length);
+		return;
 
 	for (uint64_t i = 0; i < offset; ++i) {
 		prbs_step_subtype2<shift1,shift2,shift3,shift4>(reg);
 	}
 
 	for (uint64_t i = 0; i < length; ++i) {
+		#pragma unroll
+		#pragma GCC unroll 64
 		for (uint64_t j = 0; j < 64; ++j) {
 			prbs_step_subtype2<shift1,shift2,shift3,shift4>(reg);
 		}
-		out[i] = reg;
+		seq[i] = reg;
 	}
-
-	return out;
 }
 
 template <int16_t Shift1,int16_t Shift2,int16_t Shift3,
@@ -81,8 +77,9 @@ template <int16_t Shift1,int16_t Shift2,int16_t Shift3,
 			}
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgen64_subtype3(uint64_t length, uint64_t seed, uint64_t offset) {
+void prbsgen64_subtype3(std::vector<uint64_t> &seq, uint64_t seed, uint64_t offset) {
 	uint64_t reg = seed;
+	uint64_t length = seq.size();
 
 	constexpr int16_t shift1 = prbsN - 1;
 	constexpr int16_t shift2 = PRBS_subtype3_coeffs[prbsN][0] - 1;
@@ -92,22 +89,20 @@ std::vector<uint64_t> prbsgen64_subtype3(uint64_t length, uint64_t seed, uint64_
 	constexpr int16_t shift6 = PRBS_subtype3_coeffs[prbsN][4] - 1;
 
 	if constexpr (shift6 < 0) 
-		return {0};
-
-	std::vector<uint64_t> out(length);
+		return;
 
 	for (uint64_t i = 0; i < offset; ++i){
 		prbs_step_subtype3<shift1,shift2,shift3,shift4,shift5,shift6>(reg);
 	}
 
 	for (uint64_t i = 0; i < length; ++i) {
+		#pragma unroll
+		#pragma GCC unroll 64
 		for (uint64_t j = 0; j < 64; ++j) {
 			prbs_step_subtype3<shift1,shift2,shift3,shift4,shift5,shift6>(reg);
 		}
-		out[i] = reg;
+		seq[i] = reg;
 	}
-
-	return out;
 }
 
 template <uint16_t bitsetsize>
@@ -121,16 +116,15 @@ inline uint64_t bitset_to_u64(const std::bitset<bitsetsize>& b) {
 }
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgenbitset_subtype1(uint64_t length, std::bitset<prbsN> seed, uint64_t offset) {
+void prbsgenbitset_subtype1(std::vector<uint64_t> &seq, const std::bitset<prbsN> &seed, uint64_t offset) {
 	std::bitset<prbsN> reg = seed;
+	uint64_t length = seq.size();
 
 	constexpr int16_t shift1 = prbsN -1;
 	constexpr int16_t shift2 = PRBS_subtype1_coeffs[prbsN] - 1;
 
 	if constexpr (shift2 < 0) 
-		return {0};
-
-	std::vector<uint64_t> out(length);
+		return;
 
 	for (uint64_t i = 0; i< offset; i++) {
 		bool bit = reg[shift1] ^ reg[shift2];
@@ -139,20 +133,22 @@ std::vector<uint64_t> prbsgenbitset_subtype1(uint64_t length, std::bitset<prbsN>
 	}
 
 	for (uint64_t i = 0; i<length; i++) {
+		#pragma unroll
+		#pragma GCC unroll 64
 		for (uint64_t j = 0; j < 64; j++) {
 			bool bit = reg[shift1] ^ reg[shift2];
 			reg <<= 1;
 			reg[0] = bit;
 		}
-		out[i] = bitset_to_u64<prbsN>(reg);	
+		seq[i] = bitset_to_u64<prbsN>(reg);	
 	}
-	return out;
 }
 
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgenbitset_subtype2(uint64_t length, std::bitset<prbsN> seed, uint64_t offset) {
+void prbsgenbitset_subtype2(std::vector<uint64_t> &seq, const std::bitset<prbsN> &seed, uint64_t offset) {
 	std::bitset<prbsN> reg = seed;
+	uint64_t length = seq.size();
 
 	constexpr int16_t shift1 = prbsN -1;
 	constexpr int16_t shift2 = PRBS_subtype2_coeffs[prbsN][0] - 1;
@@ -160,9 +156,7 @@ std::vector<uint64_t> prbsgenbitset_subtype2(uint64_t length, std::bitset<prbsN>
 	constexpr int16_t shift4 = PRBS_subtype2_coeffs[prbsN][2] - 1;
 
 	if constexpr (shift2 < 0) 
-		return {0};
-
-	std::vector<uint64_t> out(length);
+		return;
 
 	for (uint64_t i = 0; i< offset; i++) {
 		bool bit = reg[shift1] ^ reg[shift2] ^ reg[shift3] ^ reg[shift4];
@@ -171,19 +165,21 @@ std::vector<uint64_t> prbsgenbitset_subtype2(uint64_t length, std::bitset<prbsN>
 	}
 
 	for (uint64_t i = 0; i<length; i++) {
+		#pragma unroll
+		#pragma GCC unroll 64
 		for (uint64_t j = 0; j < 64; j++) {
 			bool bit = reg[shift1] ^ reg[shift2] ^ reg[shift3] ^ reg[shift4];
 			reg <<= 1;
 			reg[0] = bit;
 		}
-		out[i] = bitset_to_u64<prbsN>(reg);	
+		seq[i] = bitset_to_u64<prbsN>(reg);	
 	}
-	return out;
 }
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgenbitset_subtype3(uint64_t length, std::bitset<prbsN> seed, uint64_t offset) {
+void prbsgenbitset_subtype3(std::vector<uint64_t> &seq,const std::bitset<prbsN> &seed, uint64_t offset) {
 	std::bitset<prbsN> reg = seed;
+	uint64_t length = seq.size();
 
 	constexpr int16_t shift1 = prbsN - 1;
 	constexpr int16_t shift2 = PRBS_subtype3_coeffs[prbsN][0] - 1;
@@ -193,9 +189,7 @@ std::vector<uint64_t> prbsgenbitset_subtype3(uint64_t length, std::bitset<prbsN>
 	constexpr int16_t shift6 = PRBS_subtype3_coeffs[prbsN][4] - 1;
 
 	if constexpr (shift2 < 0) 
-		return {0};
-
-	std::vector<uint64_t> out(length);
+		return;
 
 	for (uint64_t i = 0; i< offset; i++) {
 		bool bit = reg[shift1] ^ reg[shift2] ^ reg[shift3] ^ reg[shift4] ^ reg[shift5] ^ reg[shift6];
@@ -204,14 +198,15 @@ std::vector<uint64_t> prbsgenbitset_subtype3(uint64_t length, std::bitset<prbsN>
 	}
 
 	for (uint64_t i = 0; i<length; i++) {
+		#pragma unroll
+		#pragma GCC unroll 64
 		for (uint64_t j = 0; j < 64; j++) {
 			bool bit = reg[shift1] ^ reg[shift2] ^ reg[shift3] ^ reg[shift4] ^ reg[shift5] ^ reg[shift6];
 			reg <<= 1;
 			reg[0] = bit;
 		}
-		out[i] = bitset_to_u64<prbsN>(reg);	
+		seq[i] = bitset_to_u64<prbsN>(reg);	
 	}
-	return out;
 }
 
 template <size_t M, size_t N>
@@ -223,35 +218,35 @@ std::bitset<M> first_bits(const std::bitset<N>& b) {
 }
 
 template <uint16_t prbsN>
-std::vector<uint64_t> prbsgen(uint64_t length, std::bitset<512> seed, uint64_t offset,uint8_t subtype) {
+void prbsgen(std::vector<uint64_t> &seq, std::bitset<512> seed, uint64_t offset,uint8_t subtype) {
 	if constexpr (prbsN <= 64) {
 		uint64_t seed64 = bitset_to_u64<512>(seed);
 		if (subtype == 1) {
-			if constexpr (PRBS_subtype1_coeffs[prbsN] < 0) return {0};
-			else return prbsgen64_subtype1<prbsN>(length,seed64,offset);
+			if constexpr (PRBS_subtype1_coeffs[prbsN] != -1)
+				prbsgen64_subtype1<prbsN>(seq,seed64,offset);
 		} else if (subtype == 2) {
-			if constexpr (PRBS_subtype2_coeffs[prbsN][0] < 0) return {0};
-			else return prbsgen64_subtype2<prbsN>(length,seed64,offset);
+			if constexpr (PRBS_subtype2_coeffs[prbsN][0] != -1)
+				prbsgen64_subtype2<prbsN>(seq,seed64,offset);
 		} else if (subtype == 3) {
-			if constexpr (PRBS_subtype3_coeffs[prbsN][0] < 0) return {0};
-			else return prbsgen64_subtype3<prbsN>(length,seed64,offset);
-		} else return {0};
+			if constexpr (PRBS_subtype3_coeffs[prbsN][0] != -1)
+				prbsgen64_subtype3<prbsN>(seq,seed64,offset);
+		}
 	} else if constexpr (prbsN < PRBS_subtype1_coeffs.size()) {
 		std::bitset<prbsN> seed_sized = first_bits<prbsN,512>(seed);
 		if (subtype == 1) {
-			if constexpr (PRBS_subtype1_coeffs[prbsN] < 0) return {0};
-			else return prbsgenbitset_subtype1<prbsN>(length,seed_sized,offset);
+			if constexpr (PRBS_subtype1_coeffs[prbsN] != -1)
+				prbsgenbitset_subtype1<prbsN>(seq,seed_sized,offset);
 		} else if (subtype == 2) {
-			if constexpr (PRBS_subtype2_coeffs[prbsN][0] < 0) return {0};
-			else return prbsgenbitset_subtype2<prbsN>(length,seed_sized,offset);
+			if constexpr (PRBS_subtype2_coeffs[prbsN][0] != -1)
+				prbsgenbitset_subtype2<prbsN>(seq,seed_sized,offset);
 		} else if (subtype == 3) {
-			if constexpr (PRBS_subtype3_coeffs[prbsN][0] < 0) return {0};
-			else return prbsgenbitset_subtype3<prbsN>(length,seed_sized,offset);
-		} else return {0};
-	} else return {0};
+			if constexpr (PRBS_subtype3_coeffs[prbsN][0] != -1)
+				prbsgenbitset_subtype3<prbsN>(seq,seed_sized,offset);
+		}
+	}
 }
 
-using PrbsFn = std::vector<uint64_t>(*)(uint64_t,std::bitset<512>,uint64_t,uint8_t);
+using PrbsFn = void(*)(std::vector<uint64_t>&,std::bitset<512>,uint64_t,uint8_t);
 
 template <std::size_t... Is>
 constexpr auto make_prbs_table(std::index_sequence<Is...>) {
@@ -263,27 +258,33 @@ constexpr auto make_prbs_table(std::index_sequence<Is...>) {
 constexpr auto prbs_table = make_prbs_table(std::make_index_sequence<PRBS_subtype1_coeffs.size()>{});
 
 std::vector<uint64_t> prbsgen_wrapped(uint16_t prbsN,uint64_t length,std::bitset<512> seed,uint64_t offset,uint8_t subtype) {
-	return prbs_table[prbsN](length,seed,offset,subtype);
+	std::vector<uint64_t> out(length);
+	prbs_table[prbsN](out,seed,offset,subtype);
+	return out;
 }
 
 std::vector<uint64_t> prbsgen_wrapped(uint16_t prbsN,uint64_t length,uint64_t seed,uint64_t offset,uint8_t subtype) {
 	std::bitset<512> bitseed(seed);
-	return prbs_table[prbsN](length,bitseed,offset,subtype);
-}
-
-inline uint64_t count_ones(uint64_t a) {
-	uint64_t out = 0;
-	for(int i = 0; i< 64; i++) {
-		if ((a>>i)&0b1) out++; 
-	}
+	std::vector<uint64_t> out(length);
+	prbs_table[prbsN](out,bitseed,offset,subtype);
 	return out;
 }
 
-uint64_t get_biterrors(const std::vector<uint64_t> &a,const std::vector<uint64_t> &b) {
+inline void prbsgen_wrapped_inplace(uint16_t prbsN,std::vector<uint64_t> &seq,std::bitset<512> seed,uint64_t offset,uint8_t subtype) {
+	prbs_table[prbsN](seq,seed,offset,subtype);
+}
+
+inline uint64_t count_ones(uint64_t a) {
+    return std::popcount(a);
+}
+
+inline uint64_t get_biterrors(const std::vector<uint64_t> &a,const std::vector<uint64_t> &b,const uint16_t threshold) {
 	if (a.size() != b.size()) return std::max(a.size()*64,b.size()*64);
 	uint64_t out = 0;
 	for (uint64_t i = 0; i < a.size(); i++) {
 		out += count_ones(a[i] ^ b[i]);
+		if(out > threshold)
+			return out;
 	}	
 	return out;
 }
@@ -295,14 +296,15 @@ bool test_flips(
 		int next_bit,
 		uint8_t subtype,
 		const std::vector<uint64_t>& matchseq,
-		uint64_t biterr_threshold) 
+		uint64_t biterr_threshold,
+		std::vector<uint64_t> &compare_seq) 
 {
 	if (flips_left == 0) {
 		if(testseed.none()) return false;
 
-		std::vector<uint64_t> compare = prbsgen_wrapped(prbsN, matchseq.size(), testseed, 0, subtype);
+		prbsgen_wrapped_inplace(prbsN, compare_seq, testseed, 0, subtype);
 
-		uint64_t biterrs = get_biterrors(compare, matchseq);
+		uint64_t biterrs = get_biterrors(compare_seq, matchseq,biterr_threshold);
 
 		if (biterrs < biterr_threshold)  return true;
 
@@ -312,7 +314,7 @@ bool test_flips(
 	for (int bit = next_bit; bit < prbsN; bit++) {
 		testseed.flip(bit);
 
-		if (test_flips(prbsN,testseed,flips_left - 1,bit + 1,subtype,matchseq,biterr_threshold))
+		if (test_flips(prbsN,testseed,flips_left - 1,bit + 1,subtype,matchseq,biterr_threshold,compare_seq))
 			return true;
 
 		testseed.flip(bit);
@@ -322,13 +324,13 @@ bool test_flips(
 }
 
 std::bitset<512> find_seed(uint16_t prbsN,const std::bitset<512> &startseed,uint8_t subtype,const std::vector<uint64_t> &matchseq, double threshold, uint8_t maxerrs) {
-
+	std::vector<uint64_t> compare_seq(matchseq.size());
 	uint64_t biterr_threshold = uint64_t(threshold * double(matchseq.size()) * 64.0);
 	for(uint8_t i=0; i<=std::min(int(maxerrs),std::min(prbsN-1,8)); i++) {
 
 		std::bitset<512> testseed = startseed;
 
-		if (test_flips(prbsN,testseed,i,0,subtype,matchseq, biterr_threshold)) {
+		if (test_flips(prbsN,testseed,i,0,subtype,matchseq, biterr_threshold,compare_seq)) {
 			return testseed;
 		}
 	}
@@ -339,6 +341,7 @@ std::bitset<512> find_seed(uint16_t prbsN,const std::bitset<512> &startseed,uint
 std::pair<std::bitset<512>,std::pair<uint16_t,uint8_t>> find_prbs(std::vector<std::pair<uint16_t,uint8_t>> prbstypes,const std::bitset<512> &startseed,const std::vector<uint64_t> &matchseq, double threshold, uint8_t maxerrs) {
 
 	uint64_t biterr_threshold = uint64_t(threshold * double(matchseq.size()) * 64.0);
+	std::vector<uint64_t> compare_seq(matchseq.size());
 
 	uint16_t shortest_prbs = UINT16_MAX;
 	for(size_t i = 0; i < prbstypes.size(); i++) {
@@ -352,7 +355,7 @@ std::pair<std::bitset<512>,std::pair<uint16_t,uint8_t>> find_prbs(std::vector<st
 			std::pair<uint16_t,uint8_t> prbstype = prbstypes[j];
 			std::bitset<512> testseed = startseed;
 
-			if (test_flips(prbstype.first,testseed,i,0,prbstype.second,matchseq,biterr_threshold))
+			if (test_flips(prbstype.first,testseed,i,0,prbstype.second,matchseq,biterr_threshold,compare_seq))
 				return {testseed,prbstype};
 		}
 
